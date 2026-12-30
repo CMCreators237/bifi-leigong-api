@@ -1,0 +1,44 @@
+name: bifi-deposits-flood
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "run id"
+        required: false
+        default: "bifi-20261230-1145"
+      duration_sec:
+        description: "duration seconds"
+        required: false
+        default: "3600"
+      concurrency:
+        description: "concurrency"
+        required: false
+        default: "200"
+permissions:
+  contents: read
+concurrency:
+  group: bifi-deposits-flood
+  cancel-in-progress: false
+jobs:
+  deposits:
+    name: deposits-flood
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      RUN_ID: ${{ inputs.run_id }}
+      DURATION_MS: ${{ format('{0}000', inputs.duration_sec) }}
+      CONCURRENCY: ${{ inputs.concurrency }}
+      TARGET_ACCESS: ${{ secrets.TARGET_ACCESS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Deposits backend flood
+        run: node scripts/deposits.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deposits-flood
+          path: result.json
+          retention-days: 1
