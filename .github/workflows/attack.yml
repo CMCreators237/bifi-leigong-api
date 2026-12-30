@@ -54,12 +54,13 @@ jobs:
       - name: Optional FastVPN rotate
         if: inputs.egress_mode == 'vpn' || inputs.egress_mode == 'mixed'
         continue-on-error: true
+        timeout-minutes: 6
         env:
           FASTVPN_USER: ${{ secrets.FASTVPN_USER }}
           FASTVPN_PASS: ${{ secrets.FASTVPN_PASS }}
         run: |
           case "${{ matrix.shard }}" in
-            0) P=DE;; 1) P=GB;; 2) P=US;; *) P=SG;;
+            0) P=DE;; 1) P=FR;; 2) P=NL;; *) P=JP;;
           esac
           sudo apt-get update -qq
           sudo apt-get install -y -qq openvpn curl jq ca-certificates >/dev/null
